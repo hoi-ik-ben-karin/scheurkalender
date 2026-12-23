@@ -1,0 +1,56 @@
+[
+  {
+    "id": "jannie",
+    "name": "Jannie",
+    "month": 1,
+    "day": 28
+  },
+  {
+    "id": "fred",
+    "name": "Fred",
+    "month": 1,
+    "day": 30
+  },
+  {
+    "id": "karin",
+    "name": "Karin",
+    "month": 2,
+    "day": 8
+  },
+  {
+    "id": "bart",
+    "name": "Bart",
+    "month": 6,
+    "day": 6
+  },
+  {
+    "id": "ineke",
+    "name": "Ineke",
+    "month": 6,
+    "day": 6
+  },
+  {
+    "id": "johan",
+    "name": "Johan",
+    "month": 7,
+    "day": 9
+  },
+  {
+    "id": "hugo",
+    "name": "Hugo",
+    "month": 7,
+    "day": 17
+  },
+  {
+    "id": "marion",
+    "name": "Marion",
+    "month": 10,
+    "day": 14
+  },
+  {
+    "id": "hans",
+    "name": "Hans",
+    "month": 12,
+    "day": 11
+  }
+]
