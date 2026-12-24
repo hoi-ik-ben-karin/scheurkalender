@@ -1,0 +1,75 @@
+name: iOS build and test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-15-intel
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild \
+            -project Scheurkalender.xcodeproj \
+            -scheme Scheurkalender \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Select an available iPhone simulator
+        id: simulator
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          data = json.loads(subprocess.check_output([
+              "xcrun", "simctl", "list", "devices", "available", "-j"
+          ]))
+          candidates = []
+          for runtime, devices in data["devices"].items():
+              if not runtime.startswith("com.apple.CoreSimulator.SimRuntime.iOS-"):
+                  continue
+              for device in devices:
+                  if not device.get("isAvailable", False):
+                      continue
+                  if not device.get("deviceTypeIdentifier", "").startswith(
+                      "com.apple.CoreSimulator.SimDeviceType.iPhone"
+                  ):
+                      continue
+                  candidates.append((runtime, device["name"], device["udid"]))
+          if not candidates:
+              raise SystemExit("No available iPhone simulator found")
+          runtime, name, udid = sorted(candidates, reverse=True)[0]
+          print(f"Selected {name} with {runtime}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"udid={udid}\n")
+          PY
+
+      - name: Run unit tests
+        run: |
+          xcodebuild \
+            -project Scheurkalender.xcodeproj \
+            -scheme Scheurkalender \
+            -configuration Debug \
+            -destination 'id=${{ steps.simulator.outputs.udid }}' \
+            CODE_SIGNING_ALLOWED=NO \
+            test
