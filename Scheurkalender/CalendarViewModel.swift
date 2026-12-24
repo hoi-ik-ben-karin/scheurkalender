@@ -14,7 +14,7 @@ final class CalendarViewModel: ObservableObject {
     var selectedYear: Int {
         get { calendar.component(.year, from: selectedDate) }
         set {
-            guard let updatedDate = calendar.date(bySetting: .year, value: newValue, to: selectedDate) else { return }
+            guard let updatedDate = calendar.date(bySetting: .year, value: newValue, of: selectedDate) else { return }
             selectedDate = updatedDate
         }
     }
