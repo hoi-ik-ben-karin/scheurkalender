@@ -46,7 +46,7 @@ jobs:
           ]))
           candidates = []
           for runtime, devices in data["devices"].items():
-              if not runtime.startswith("iOS"):
+              if not runtime.startswith("com.apple.CoreSimulator.SimRuntime.iOS-"):
                   continue
               for device in devices:
                   if not device.get("isAvailable", False):
