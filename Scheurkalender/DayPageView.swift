@@ -156,19 +156,33 @@ private struct Top40Section: View {
                 Text("Top 40-gegevens zijn beschikbaar van 1965 tot en met 1989.")
                     .foregroundStyle(.secondary)
             } else if let hit = viewModel.top40Hit(on: viewModel.selectedDate) {
-                Text(hit.title)
-                    .font(.title3.bold())
+                if hit.kind == .noChart {
+                    Text("Geen Top 40 verschenen")
+                        .font(.title3.bold())
 
-                Text(hit.artist)
+                    Text(hit.note ?? "Er verscheen geen Top 40 in deze week.")
+                        .foregroundStyle(.secondary)
 
-                if let date = viewModel.date(for: hit) {
-                    Text("Nummer 1 op \(viewModel.dateTitle(for: date))")
-                        .font(.subheadline)
+                    Link("Bron van de week", destination: hit.sourceURL)
+                        .font(.caption)
+                } else if let title = hit.title, let artist = hit.artist {
+                    Text(title)
+                        .font(.title3.bold())
+
+                    Text(artist)
+
+                    if let date = viewModel.date(for: hit) {
+                        Text("Nummer 1 op \(viewModel.dateTitle(for: date))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Link("Bron van de hitnotering", destination: hit.sourceURL)
+                        .font(.caption)
+                } else {
+                    Text("De Top 40-gegevens voor deze datum zijn onvolledig.")
                         .foregroundStyle(.secondary)
                 }
-
-                Link("Bron van de hitnotering", destination: hit.sourceURL)
-                    .font(.caption)
             } else {
                 Text("Nog geen geverifieerde Top 40-gegevens voor deze datum in \(viewModel.selectedYear).")
                     .foregroundStyle(.secondary)
