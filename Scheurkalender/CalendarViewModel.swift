@@ -26,7 +26,7 @@ final class CalendarViewModel: ObservableObject {
 
     var calendarYears: [Int] {
         let currentYear = calendar.component(.year, from: Date())
-        return Array(min(1965, selectedYear)...max(1989, max(currentYear, selectedYear)))
+        return Array(min(1965, selectedYear)...max(1989, max(currentYear + 1, selectedYear)))
     }
 
     init(calendar: Calendar = .current, date: Date = Date(), bundle: Bundle = .main) {
@@ -74,17 +74,12 @@ final class CalendarViewModel: ObservableObject {
         return artistBirthdays.filter { $0.month == components.month && $0.day == components.day }
     }
 
-    func isSaturday(_ date: Date) -> Bool {
-        calendar.component(.weekday, from: date) == 7
-    }
-
-    func top40Hit(on date: Date) -> Top40Hit? {
-        guard isSaturday(date) else { return nil }
-        let components = calendar.dateComponents([.year, .month, .day], from: date)
-        guard let year = components.year, let month = components.month, let day = components.day,
-              top40Years.contains(year) else { return nil }
-        return top40Hits.first {
-            $0.year == year && $0.month == month && $0.day == day
+    func historicalTop40Hits(on date: Date) -> [Top40Hit] {
+        let components = calendar.dateComponents([.month, .day], from: date)
+        guard let month = components.month, let day = components.day else { return [] }
+        return top40Hits.filter { hit in
+            hit.kind == .numberOne && top40Years.contains(hit.year)
+                && hit.month == month && hit.day == day
         }
     }
 

@@ -1,5 +1,5 @@
 // Newest version first when online; the saved copy when offline or very slow.
-const CACHE = 'scheurkalender-v2';
+const CACHE = 'scheurkalender-v3';
 const FILES = [
   './', 'style.css', 'app.js', 'calendar.js', 'manifest.webmanifest',
   'data/birthdays.json', 'data/artists.json', 'data/top40hits.json',

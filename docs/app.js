@@ -1,6 +1,5 @@
 import {
-  addDays, dateTitle, format, hasTop40, isSaturday, onDay, sameDay, today, top40Hit,
-  withYear, years, TOP40_FIRST_YEAR, TOP40_LAST_YEAR,
+  addDays, dateTitle, format, onDay, sameDay, today, top40HitsForDate, withYear, years,
 } from './calendar.js';
 
 const stage = document.getElementById('stage');
@@ -39,25 +38,26 @@ function artistCard(artist) {
 }
 
 function top40Section() {
-  const section = el('section', 'top40', el('h2', '', 'Top 40 op zaterdag'));
-  const entry = top40Hit(data.hits, selected);
-  if (!hasTop40(selected.year)) {
+  const section = el('section', 'top40', el('h2', '', 'Historische Top 40'));
+  const entries = top40HitsForDate(data.hits, selected);
+  if (!entries.length) {
     section.append(el('p', 'muted',
-      `Top 40-gegevens zijn beschikbaar van ${TOP40_FIRST_YEAR} tot en met ${TOP40_LAST_YEAR}.`));
-  } else if (entry?.kind === 'no-chart') {
-    section.append(el('h3', '', 'Geen Top 40 verschenen'),
-      el('p', 'muted', entry.note || 'Er verscheen geen Top 40 in deze week.'),
-      link('Bron van de week', entry.sourceURL));
-  } else if (entry?.title && entry?.artist) {
-    section.append(el('h3', '', entry.title), el('p', '', entry.artist),
-      el('p', 'muted', `Nummer 1 op ${dateTitle(entry)}`),
-      link('Bron van de hitnotering', entry.sourceURL));
-  } else if (entry) {
-    section.append(el('p', 'muted', 'De Top 40-gegevens voor deze datum zijn onvolledig.'));
-  } else {
-    section.append(el('p', 'muted',
-      `Nog geen geverifieerde Top 40-gegevens voor deze datum in ${selected.year}.`));
+      'Geen historische nummer 1-hits voor deze kalenderdag in 1965–1989.'));
+    return section;
   }
+
+  section.append(el('p', 'muted', 'Nummer 1-hits op deze kalenderdag in 1965–1989:'));
+  entries.forEach((entry) => {
+    if (entry.title && entry.artist) {
+      section.append(el('div', 'top40-hit',
+        el('h3', '', entry.title),
+        el('p', '', entry.artist),
+        el('p', 'muted', `Nummer 1 op ${dateTitle(entry)}`),
+        link('Bron van de hitnotering', entry.sourceURL)));
+    } else {
+      section.append(el('p', 'muted', 'Een historische Top 40-hit is onvolledig.'));
+    }
+  });
   return section;
 }
 
@@ -83,7 +83,7 @@ function render() {
   if (!birthdays.length && !artists.length && !data.error) {
     body.append(el('p', 'muted empty', 'Geen verjaardagen op deze dag.'));
   }
-  if (isSaturday(selected)) body.append(top40Section());
+  body.append(top40Section());
 
   page.replaceChildren(heading, body);
   page.scrollTop = 0;

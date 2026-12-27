@@ -44,34 +44,30 @@ final class CalendarViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.selectedDate, date)
     }
 
-    func testTop40HitMatchesExactSaturdayDate() throws {
-        let saturday = try makeDate(year: 1980, month: 6, day: 7)
-        let sunday = try makeDate(year: 1980, month: 6, day: 8)
-        let otherSaturday = try makeDate(year: 1981, month: 6, day: 6)
-        let outsideSupportedYears = try makeDate(year: 2024, month: 6, day: 1)
+    func testTop40HitsMatchMonthAndDayAcrossYears() throws {
+        let date = try makeDate(year: 2027, month: 6, day: 7)
+        let otherDay = try makeDate(year: 2027, month: 6, day: 8)
         let hits = [
             try makeHit(id: "first", year: 1980, month: 6, day: 7),
-            try makeHit(id: "other-year", year: 1981, month: 6, day: 6),
-            try makeHit(id: "sunday", year: 1980, month: 6, day: 8),
-            try makeHit(id: "outside", year: 2024, month: 6, day: 1)
+            try makeHit(id: "other-year", year: 1981, month: 6, day: 7),
+            try makeHit(id: "other-day", year: 1981, month: 6, day: 6),
+            try makeHit(id: "outside", year: 2024, month: 6, day: 7)
         ]
         let viewModel = CalendarViewModel(
             calendar: calendar,
-            date: saturday,
+            date: date,
             birthdays: [],
             artists: [],
             top40Hits: hits
         )
 
-        XCTAssertEqual(viewModel.top40Hit(on: saturday)?.id, "first")
-        XCTAssertEqual(viewModel.top40Hit(on: otherSaturday)?.id, "other-year")
-        XCTAssertNil(viewModel.top40Hit(on: sunday))
-        XCTAssertNil(viewModel.top40Hit(on: outsideSupportedYears))
+        XCTAssertEqual(viewModel.historicalTop40Hits(on: date).map(\.id), ["first", "other-year"])
+        XCTAssertTrue(viewModel.historicalTop40Hits(on: otherDay).isEmpty)
     }
 
-    func testTop40NoChartEntryMatchesExactSaturday() throws {
-        let date = try makeDate(year: 1974, month: 12, day: 28)
-        let entry = Top40Hit(
+    func testTop40NoChartEntriesAreNotReturnedAsHits() throws {
+        let date = try makeDate(year: 2027, month: 12, day: 28)
+        let noChart = Top40Hit(
             id: "top40-1974-12-28",
             year: 1974,
             month: 12,
@@ -82,17 +78,16 @@ final class CalendarViewModelTests: XCTestCase {
             kind: .noChart,
             note: "Er verscheen geen Top 40 in deze week."
         )
+        let hit = try makeHit(id: "hit", year: 1980, month: 12, day: 28)
         let viewModel = CalendarViewModel(
             calendar: calendar,
             date: date,
             birthdays: [],
             artists: [],
-            top40Hits: [entry]
+            top40Hits: [noChart, hit]
         )
 
-        XCTAssertEqual(viewModel.top40Hit(on: date)?.kind, .noChart)
-        XCTAssertNil(viewModel.top40Hit(on: date)?.title)
-        XCTAssertNil(viewModel.top40Hit(on: try makeDate(year: 1974, month: 12, day: 29)))
+        XCTAssertEqual(viewModel.historicalTop40Hits(on: date).map(\.id), ["hit"])
     }
 
     func testTop40EntryKindsDecode() throws {
@@ -174,7 +169,8 @@ final class CalendarViewModelTests: XCTestCase {
             day: day,
             title: "Testnummer",
             artist: "Testartiest",
-            sourceURL: try XCTUnwrap(URL(string: "https://example.com/\(id)"))
+            sourceURL: try XCTUnwrap(URL(string: "https://example.com/\(id)")),
+            kind: .numberOne
         )
     }
 }

@@ -29,10 +29,6 @@ export function sameDay(a, b) {
   return a.year === b.year && a.month === b.month && a.day === b.day;
 }
 
-export function isSaturday(date) {
-  return toUTC(date).getUTCDay() === 6;
-}
-
 export function onDay(people, date) {
   return people.filter((person) => person.month === date.month && person.day === date.day);
 }
@@ -41,14 +37,16 @@ export function hasTop40(year) {
   return year >= TOP40_FIRST_YEAR && year <= TOP40_LAST_YEAR;
 }
 
-export function top40Hit(hits, date) {
-  if (!isSaturday(date) || !hasTop40(date.year)) return undefined;
-  return hits.find((hit) => sameDay(hit, date));
+export function top40HitsForDate(hits, date) {
+  return hits.filter((hit) => hit.kind === 'number-one'
+    && hasTop40(hit.year)
+    && hit.month === date.month
+    && hit.day === date.day);
 }
 
 export function years(selectedYear, currentYear) {
   const first = Math.min(TOP40_FIRST_YEAR, selectedYear);
-  const last = Math.max(currentYear, selectedYear);
+  const last = Math.max(TOP40_LAST_YEAR, currentYear + 1, selectedYear);
   return Array.from({ length: last - first + 1 }, (_, index) => first + index);
 }
 

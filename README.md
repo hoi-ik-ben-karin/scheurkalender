@@ -7,7 +7,7 @@ Een iPhone-app voor een digitale scheurkalender met verjaardagen, artiesten en h
 - Blader per dag met **Vorige** en **Scheur af**, met een korte pagina-animatie.
 - Bekijk verjaardagen op maand en dag, zodat ze elk jaar terugkomen.
 - Toon artiesten met een foto, fotonaamsvermelding, licentie en bronnen.
-- Kies een kalenderjaar en toon op zaterdag de nummer 1-hit van die exacte datum. Top 40-gegevens zijn bedoeld voor 1965 tot en met 1989.
+- Kies een kalenderjaar en toon op elke dag alle historische nummer 1-hits met dezelfde maand en dag uit 1965–1989, elk met de volledige historische datum. Dit werkt dus ook voor dagen in 2027.
 - Gebruik **Vandaag** om terug te keren naar de huidige datum.
 
 De negen opgegeven verjaardagen staan in `Scheurkalender/Resources/birthdays.json`. Het bestand `artists.json` is bewust nog leeg: er zijn nog geen ongeverifieerde geboortegegevens of foto's zonder gebruiksrechten toegevoegd. `top40hits.json` bevat de volledige weekreeks voor 1965–1989.
@@ -35,7 +35,7 @@ Gebruik alleen foto's waarvan de licentie hergebruik in deze app toestaat en nee
 
 `top40hits.json` bevat 1.305 opeenvolgende zaterdagen van 1965 tot en met 1989: 1.292 weken met een nummer 1 en 13 weken waarin geen Top 40 verscheen. Een gewone hit heeft de velden `id`, `year`, `month`, `day`, `kind` (`number-one`), `title`, `artist` en `sourceURL`. Een week zonder lijst heeft `kind` (`no-chart`) en `note` in plaats van `title` en `artist`, zodat die week niet als ontbrekende gegevens of als hit wordt getoond.
 
-De datum is de exacte kalenderdag van de weeklijst. De jaarkeuze verplaatst de kalender naar dat jaar. Op een zaterdag zoekt de app uitsluitend een item met exact dezelfde datum; gegevens buiten 1965–1989 worden niet getoond. Hitnoteringen linken naar de officiële weekpagina op `top40.nl`; weken zonder lijst linken naar de Nederlandse Wikipedia-jaarlijst die expliciet “Geen Top 40 verschenen” vermeldt.
+De datum is de exacte kalenderdag van de weeklijst. De app zoekt op maand en dag, onafhankelijk van het gekozen kalenderjaar en de weekdag. Alle passende items met `kind` `number-one` uit 1965–1989 worden getoond, met hun eigen historische datum. Weken met `kind` `no-chart` worden niet als hit getoond. Hitnoteringen linken naar de officiële weekpagina op `top40.nl`; weken zonder lijst linken naar de Nederlandse Wikipedia-jaarlijst die expliciet “Geen Top 40 verschenen” vermeldt.
 
 De Nederlandse Wikipedia-jaarlijsten vormden de basis voor de volledige namen. Afwijkende noteringen en jaargrenzen zijn gericht gecontroleerd tegen de officiële Top 40-weekpagina’s. Daarbij zijn onder meer de noteringen van 5 en 12 oktober 1974 en 28 januari 1978 gecorrigeerd en het typfoutje in `Orinoco Flow (Sail Away)` hersteld. De weeknummers in de bronlinks zijn de officiële Top 40-weeknummers, niet de ISO-weeknummers.
 
