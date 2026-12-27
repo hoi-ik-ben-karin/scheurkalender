@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import Scheurkalender
 
@@ -66,6 +67,65 @@ final class CalendarViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.top40Hit(on: otherSaturday)?.id, "other-year")
         XCTAssertNil(viewModel.top40Hit(on: sunday))
         XCTAssertNil(viewModel.top40Hit(on: outsideSupportedYears))
+    }
+
+    func testTop40NoChartEntryMatchesExactSaturday() throws {
+        let date = try makeDate(year: 1974, month: 12, day: 28)
+        let entry = Top40Hit(
+            id: "top40-1974-12-28",
+            year: 1974,
+            month: 12,
+            day: 28,
+            title: nil,
+            artist: nil,
+            sourceURL: try XCTUnwrap(URL(string: "https://example.com/no-chart")),
+            kind: .noChart,
+            note: "Er verscheen geen Top 40 in deze week."
+        )
+        let viewModel = CalendarViewModel(
+            calendar: calendar,
+            date: date,
+            birthdays: [],
+            artists: [],
+            top40Hits: [entry]
+        )
+
+        XCTAssertEqual(viewModel.top40Hit(on: date)?.kind, .noChart)
+        XCTAssertNil(viewModel.top40Hit(on: date)?.title)
+        XCTAssertNil(viewModel.top40Hit(on: try makeDate(year: 1974, month: 12, day: 29)))
+    }
+
+    func testTop40EntryKindsDecode() throws {
+        let decoder = JSONDecoder()
+        let hit = try decoder.decode(Top40Hit.self, from: Data("""
+        {
+          "id": "top40-1965-01-02",
+          "year": 1965,
+          "month": 1,
+          "day": 2,
+          "kind": "number-one",
+          "title": "I feel fine",
+          "artist": "The Beatles",
+          "sourceURL": "https://www.top40.nl/top40/1965/week-1"
+        }
+        """.utf8))
+        let noChart = try decoder.decode(Top40Hit.self, from: Data("""
+        {
+          "id": "top40-1974-12-28",
+          "year": 1974,
+          "month": 12,
+          "day": 28,
+          "kind": "no-chart",
+          "note": "Er verscheen geen Top 40 in deze week.",
+          "sourceURL": "https://example.com/no-chart"
+        }
+        """.utf8))
+
+        XCTAssertEqual(hit.kind, .numberOne)
+        XCTAssertEqual(hit.title, "I feel fine")
+        XCTAssertEqual(noChart.kind, .noChart)
+        XCTAssertNil(noChart.title)
+        XCTAssertEqual(noChart.note, "Er verscheen geen Top 40 in deze week.")
     }
 
     func testSelectedYearChangesCalendarDate() throws {

@@ -40,14 +40,20 @@ function artistCard(artist) {
 
 function top40Section() {
   const section = el('section', 'top40', el('h2', '', 'Top 40 op zaterdag'));
-  const hit = top40Hit(data.hits, selected);
+  const entry = top40Hit(data.hits, selected);
   if (!hasTop40(selected.year)) {
     section.append(el('p', 'muted',
       `Top 40-gegevens zijn beschikbaar van ${TOP40_FIRST_YEAR} tot en met ${TOP40_LAST_YEAR}.`));
-  } else if (hit) {
-    section.append(el('h3', '', hit.title), el('p', '', hit.artist),
-      el('p', 'muted', `Nummer 1 op ${dateTitle(hit)}`),
-      link('Bron van de hitnotering', hit.sourceURL));
+  } else if (entry?.kind === 'no-chart') {
+    section.append(el('h3', '', 'Geen Top 40 verschenen'),
+      el('p', 'muted', entry.note || 'Er verscheen geen Top 40 in deze week.'),
+      link('Bron van de week', entry.sourceURL));
+  } else if (entry?.title && entry?.artist) {
+    section.append(el('h3', '', entry.title), el('p', '', entry.artist),
+      el('p', 'muted', `Nummer 1 op ${dateTitle(entry)}`),
+      link('Bron van de hitnotering', entry.sourceURL));
+  } else if (entry) {
+    section.append(el('p', 'muted', 'De Top 40-gegevens voor deze datum zijn onvolledig.'));
   } else {
     section.append(el('p', 'muted',
       `Nog geen geverifieerde Top 40-gegevens voor deze datum in ${selected.year}.`));

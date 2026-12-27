@@ -10,7 +10,7 @@ Een iPhone-app voor een digitale scheurkalender met verjaardagen, artiesten en h
 - Kies een kalenderjaar en toon op zaterdag de nummer 1-hit van die exacte datum. Top 40-gegevens zijn bedoeld voor 1965 tot en met 1989.
 - Gebruik **Vandaag** om terug te keren naar de huidige datum.
 
-De negen opgegeven verjaardagen staan in `Scheurkalender/Resources/birthdays.json`. De bestanden `artists.json` en `top40hits.json` zijn bewust nog leeg: er zijn nog geen ongeverifieerde geboortegegevens, hitnoteringen of foto's zonder gebruiksrechten toegevoegd.
+De negen opgegeven verjaardagen staan in `Scheurkalender/Resources/birthdays.json`. Het bestand `artists.json` is bewust nog leeg: er zijn nog geen ongeverifieerde geboortegegevens of foto's zonder gebruiksrechten toegevoegd. `top40hits.json` bevat de volledige weekreeks voor 1965–1989.
 
 ## Gegevens toevoegen
 
@@ -33,7 +33,11 @@ Gebruik alleen foto's waarvan de licentie hergebruik in deze app toestaat en nee
 
 ### Top 40-hits
 
-Elk object in `top40hits.json` heeft de velden `id`, `year`, `month`, `day`, `title`, `artist` en `sourceURL`. De datum is de exacte kalenderdag waarop het nummer op 1 stond. De jaarkeuze verplaatst de kalender naar dat jaar. Op een zaterdag zoekt de app uitsluitend een hit met exact dezelfde datum; gegevens buiten 1965–1989 worden niet getoond. De bron moet de notering in de Nederlandse Top 40 bevestigen.
+`top40hits.json` bevat 1.305 opeenvolgende zaterdagen van 1965 tot en met 1989: 1.292 weken met een nummer 1 en 13 weken waarin geen Top 40 verscheen. Een gewone hit heeft de velden `id`, `year`, `month`, `day`, `kind` (`number-one`), `title`, `artist` en `sourceURL`. Een week zonder lijst heeft `kind` (`no-chart`) en `note` in plaats van `title` en `artist`, zodat die week niet als ontbrekende gegevens of als hit wordt getoond.
+
+De datum is de exacte kalenderdag van de weeklijst. De jaarkeuze verplaatst de kalender naar dat jaar. Op een zaterdag zoekt de app uitsluitend een item met exact dezelfde datum; gegevens buiten 1965–1989 worden niet getoond. Hitnoteringen linken naar de officiële weekpagina op `top40.nl`; weken zonder lijst linken naar de Nederlandse Wikipedia-jaarlijst die expliciet “Geen Top 40 verschenen” vermeldt.
+
+De Nederlandse Wikipedia-jaarlijsten vormden de basis voor de volledige namen. Afwijkende noteringen en jaargrenzen zijn gericht gecontroleerd tegen de officiële Top 40-weekpagina’s. Daarbij zijn onder meer de noteringen van 5 en 12 oktober 1974 en 28 januari 1978 gecorrigeerd en het typfoutje in `Orinoco Flow (Sail Away)` hersteld. De weeknummers in de bronlinks zijn de officiële Top 40-weeknummers, niet de ISO-weeknummers.
 
 ## Openen in Xcode
 
@@ -49,7 +53,7 @@ De map `docs/` bevat dezelfde kalender als webapp, zonder dependencies of builds
 
 Lokaal bekijken: `python3 -m http.server 8765 --directory docs` en open `http://localhost:8765`.
 
-De gegevens in `docs/data/` zijn een kopie van `Scheurkalender/Resources/`. Werk na een wijziging beide bij:
+De gegevens in `docs/data/` zijn een kopie van `Scheurkalender/Resources/`. Werk na een wijziging beide bij. De serviceworker gebruikt een nieuwe cacheversie wanneer de gegevens of de app veranderen, zodat ook de offline webapp de update krijgt:
 
 ```bash
 cp Scheurkalender/Resources/*.json docs/data/
