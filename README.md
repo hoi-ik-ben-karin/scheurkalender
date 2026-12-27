@@ -42,3 +42,15 @@ Elk object in `top40hits.json` heeft de velden `id`, `year`, `month`, `day`, `ti
 3. Kies **Product > Test** om de unit tests uit te voeren.
 
 De app gebruikt SwiftUI, heeft geen externe dependencies en ondersteunt iOS 17 of nieuwer. Voor installatie op een fysieke iPhone is een Apple-ontwikkelteam in de signing-instellingen nodig.
+
+## Webversie
+
+De map `docs/` bevat dezelfde kalender als webapp, zonder dependencies of buildstap. Op een iPhone zet je hem via Safari met **Deel > Zet op beginscherm** als app op het beginscherm. Na het eerste bezoek werkt hij ook offline.
+
+Lokaal bekijken: `python3 -m http.server 8765 --directory docs` en open `http://localhost:8765`.
+
+De gegevens in `docs/data/` zijn een kopie van `Scheurkalender/Resources/`. Werk na een wijziging beide bij:
+
+```bash
+cp Scheurkalender/Resources/*.json docs/data/
+```
