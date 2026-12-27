@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scheurkalender</title>
+  <meta name="description" content="Digitale scheurkalender met verjaardagen, artiesten en Top 40-hits.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#e9e2d6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#24201d" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Scheurkalender">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <label class="year">
+      <span class="visually-hidden">Kalenderjaar</span>
+      <select id="year"></select>
+    </label>
+    <button id="today" class="quiet" type="button">Vandaag</button>
+  </header>
+
+  <main class="stage" id="stage">
+    <article class="page" id="page" aria-live="polite"></article>
+  </main>
+
+  <nav class="bar actions" aria-label="Bladeren">
+    <button id="previous" class="secondary" type="button">Vorige</button>
+    <button id="tear" class="primary" type="button">Scheur af</button>
+  </nav>
+  <noscript>Zet JavaScript aan om de scheurkalender te gebruiken.</noscript>
+</body>
+</html>
