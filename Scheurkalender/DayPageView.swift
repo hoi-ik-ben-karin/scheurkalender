@@ -30,9 +30,7 @@ struct DayPageView: View {
                 birthdayContent
             }
 
-            if viewModel.isSaturday(viewModel.selectedDate) {
-                Top40Section(viewModel: viewModel)
-            }
+            Top40Section(viewModel: viewModel)
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -147,45 +145,45 @@ private struct CalendarYearPicker: View {
 private struct Top40Section: View {
     @ObservedObject var viewModel: CalendarViewModel
 
+    private var hits: [Top40Hit] {
+        viewModel.historicalTop40Hits(on: viewModel.selectedDate)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Top 40 op zaterdag", systemImage: "music.note")
+            Label("Historische Top 40", systemImage: "music.note")
                 .font(.headline)
 
-            if !viewModel.top40Years.contains(viewModel.selectedYear) {
-                Text("Top 40-gegevens zijn beschikbaar van 1965 tot en met 1989.")
+            Text("Nummer 1-hits op deze kalenderdag in 1965–1989")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            if hits.isEmpty {
+                Text("Geen historische nummer 1-hits voor deze kalenderdag.")
                     .foregroundStyle(.secondary)
-            } else if let hit = viewModel.top40Hit(on: viewModel.selectedDate) {
-                if hit.kind == .noChart {
-                    Text("Geen Top 40 verschenen")
-                        .font(.title3.bold())
-
-                    Text(hit.note ?? "Er verscheen geen Top 40 in deze week.")
-                        .foregroundStyle(.secondary)
-
-                    Link("Bron van de week", destination: hit.sourceURL)
-                        .font(.caption)
-                } else if let title = hit.title, let artist = hit.artist {
-                    Text(title)
-                        .font(.title3.bold())
-
-                    Text(artist)
-
-                    if let date = viewModel.date(for: hit) {
-                        Text("Nummer 1 op \(viewModel.dateTitle(for: date))")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Link("Bron van de hitnotering", destination: hit.sourceURL)
-                        .font(.caption)
-                } else {
-                    Text("De Top 40-gegevens voor deze datum zijn onvolledig.")
-                        .foregroundStyle(.secondary)
-                }
             } else {
-                Text("Nog geen geverifieerde Top 40-gegevens voor deze datum in \(viewModel.selectedYear).")
-                    .foregroundStyle(.secondary)
+                ForEach(hits) { hit in
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let title = hit.title, let artist = hit.artist {
+                            Text(title)
+                                .font(.title3.bold())
+
+                            Text(artist)
+
+                            if let date = viewModel.date(for: hit) {
+                                Text("Nummer 1 op \(viewModel.dateTitle(for: date))")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Link("Bron van de hitnotering", destination: hit.sourceURL)
+                                .font(.caption)
+                        } else {
+                            Text("Een historische Top 40-hit is onvolledig.")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
         }
         .padding()
